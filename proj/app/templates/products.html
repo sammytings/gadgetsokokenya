@@ -1,0 +1,356 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Products | Gadget Soko Kenya</title>
+
+<link rel="stylesheet" href="{% static 'css/index.css' %}">
+
+<style>
+
+/* ================= FILTERS ================= */
+
+.filters{
+display:flex;
+justify-content:space-between;
+padding:20px 8%;
+flex-wrap:wrap;
+gap:10px;
+}
+
+.filters select{
+padding:8px 12px;
+font-size:14px;
+}
+
+.filters button{
+padding:8px 12px;
+background:#0f4c81;
+color:white;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+.filters button:hover{
+background:#08345a;
+}
+
+
+/* ================= PRODUCTS ================= */
+
+.product-grid{
+display:flex;
+flex-wrap:wrap;
+gap:20px;
+padding:20px 8%;
+}
+
+.product{
+display:flex;
+flex-direction:column;
+align-items:center;
+width:calc(25% - 20px);
+border:1px solid #eee;
+border-radius:6px;
+padding:10px;
+text-align:center;
+}
+
+.product img{
+width:100%;
+height:150px;
+object-fit:cover;
+margin-bottom:10px;
+}
+
+.product button{
+padding:8px 12px;
+background:#0f4c81;
+color:white;
+border:none;
+border-radius:4px;
+cursor:pointer;
+}
+
+.product button:hover{
+background:#08345a;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- HEADER -->
+
+<header class="header">
+
+<div class="topbar">
+<div>Language</div>
+
+<div>
+<a href="{% url 'login' %}">Login</a> |
+<a href="#contact">Contact</a>
+</div>
+</div>
+
+
+<div class="navbar">
+
+<div class="logo">
+<a href="{% url 'index' %}">
+<img src="{% static 'images/logo.png' %}">
+</a>
+</div>
+
+<nav class="menu">
+<a href="#categories">Categories</a>
+<a href="{% url 'products' %}">Products</a>
+<a href="#services">Services</a>
+<a href="#contact">Contact</a>
+<a href="{% url 'login' %}">Login</a>
+</nav>
+
+
+<div class="search-box">
+<input type="text" id="searchInput" placeholder="Search products...">
+<button onclick="searchProducts()">🔍</button>
+</div>
+
+
+<div class="cart">
+<a href="{% url 'cart' %}">
+🛒 <span id="cartCount">0</span>
+</a>
+</div>
+
+</div>
+
+</header>
+
+
+
+<!-- BANNER -->
+
+<section class="banner">
+<img id="bannerImage" src="{% static 'images/static.jpg' %}">
+</section>
+
+
+
+<!-- BANNER ROTATION -->
+
+<script>
+
+const banner = document.getElementById("bannerImage")
+
+const rotatingPhotos = [
+"{% static 'images/f.png' %}",
+"{% static 'images/photo2.png' %}",
+"{% static 'images/product2.png' %}",
+"{% static 'images/product3.png' %}"
+]
+
+let currentIndex = 0
+
+setInterval(()=>{
+
+currentIndex=(currentIndex+1)%rotatingPhotos.length
+banner.src=rotatingPhotos[currentIndex]
+
+},3500)
+
+</script>
+
+
+
+<!-- FILTERS -->
+
+<div class="filters">
+
+<div>
+
+<label>Category:</label>
+
+<select id="categoryFilter" onchange="applyFilters()">
+<option value="all">All</option>
+<option value="laptop">Laptops</option>
+<option value="phone">Phones</option>
+<option value="tablet">Tablets</option>
+<option value="accessory">Accessories</option>
+<option value="fridge">Fridges</option>
+<option value="dispenser">Dispensers</option>
+</select>
+
+</div>
+
+
+<div>
+
+<label>Sort By:</label>
+
+<select id="sortFilter" onchange="applyFilters()">
+<option value="most_viewed">Most Viewed</option>
+<option value="most_purchased">Most Purchased</option>
+<option value="latest">Latest in Market</option>
+<option value="make_type">Company Name</option>
+</select>
+
+</div>
+
+</div>
+
+
+
+<!-- PRODUCTS -->
+
+<section class="products">
+
+<div class="product-grid" id="productGrid">
+
+{% for product in products %}
+
+<div class="product"
+data-category="{{ product.category }}"
+data-views="{{ product.views }}"
+data-purchases="{{ product.purchases }}"
+data-added="{{ product.added }}">
+
+<img src="{% static product.image %}">
+
+<h3>{{ product.name }}</h3>
+
+<p class="price">KSh {{ product.price }}</p>
+
+<button onclick="addToCart({
+name:'{{ product.name }}',
+price:{{ product.price }},
+image:'{% static product.image %}'
+})">
+
+Add to Cart
+
+</button>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</section>
+
+
+
+<!-- JAVASCRIPT -->
+
+<script>
+
+
+/* ================= CART STORAGE ================= */
+
+let cart = JSON.parse(localStorage.getItem('guestCart')) || []
+
+
+function addToCart(product){
+
+cart.push(product)
+
+localStorage.setItem('guestCart',JSON.stringify(cart))
+
+updateCartCount()
+
+alert(product.name + " added to cart")
+
+}
+
+
+
+/* ================= UPDATE CART COUNT ================= */
+
+function updateCartCount(){
+
+const cartCount=document.getElementById("cartCount")
+
+if(cartCount){
+cartCount.innerText=cart.length
+}
+
+}
+
+
+document.addEventListener("DOMContentLoaded",function(){
+
+updateCartCount()
+
+})
+
+
+
+/* ================= FILTER PRODUCTS ================= */
+
+function applyFilters(){
+
+const category=document.getElementById('categoryFilter').value
+
+const sortBy=document.getElementById('sortFilter').value
+
+const products=Array.from(document.querySelectorAll('.product'))
+
+products.forEach(p=>{
+
+p.style.display=(category==='all'||p.dataset.category===category)?'flex':'none'
+
+})
+
+
+const grid=document.getElementById('productGrid')
+
+const visible=products.filter(p=>p.style.display!=='none')
+
+
+visible.sort((a,b)=>{
+
+if(sortBy==='most_viewed') return b.dataset.views-a.dataset.views
+
+if(sortBy==='most_purchased') return b.dataset.purchases-a.dataset.purchases
+
+if(sortBy==='latest') return new Date(b.dataset.added)-new Date(a.dataset.added)
+
+return 0
+
+})
+
+
+visible.forEach(p=>grid.appendChild(p))
+
+}
+
+
+
+/* ================= SEARCH ================= */
+
+function searchProducts(){
+
+const query=document.getElementById('searchInput').value.toLowerCase()
+
+const products=document.querySelectorAll('.product')
+
+products.forEach(p=>{
+
+const name=p.querySelector('h3').innerText.toLowerCase()
+
+p.style.display=name.includes(query)?'flex':'none'
+
+})
+
+}
+
+</script>
+
+</body>
+
+</html>

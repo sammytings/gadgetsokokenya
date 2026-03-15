@@ -1,0 +1,135 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Checkout | Gadget Soko Kenya</title>
+
+<style>
+
+body{
+font-family:Arial;
+background:#f4f4f4;
+margin:0;
+}
+
+.container{
+width:90%;
+max-width:1000px;
+margin:auto;
+padding:40px;
+background:white;
+margin-top:40px;
+}
+
+.cart-item{
+display:flex;
+justify-content:space-between;
+border-bottom:1px solid #ddd;
+padding:10px 0;
+}
+
+.total{
+font-size:22px;
+font-weight:bold;
+margin-top:20px;
+}
+
+form{
+margin-top:30px;
+}
+
+input,textarea{
+
+width:100%;
+padding:10px;
+margin-top:10px;
+margin-bottom:15px;
+}
+
+button{
+
+background:#0f4c81;
+color:white;
+border:none;
+padding:12px;
+cursor:pointer;
+width:100%;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Checkout</h2>
+
+<div id="cartItems"></div>
+
+<div class="total">
+Total: KSh <span id="cartTotal">0</span>
+</div>
+
+<form method="POST">
+
+{% csrf_token %}
+
+<input type="hidden" name="items" id="itemsInput">
+<input type="hidden" name="total" id="totalInput">
+
+<h3>Customer Details</h3>
+
+<input type="text" name="name" placeholder="Full Name" required>
+
+<input type="text" name="phone" placeholder="Phone Number" required>
+
+<textarea name="address" placeholder="Delivery Address"></textarea>
+
+<button type="submit">Place Order</button>
+
+</form>
+
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("guestCart")) || [];
+
+let cartItems = document.getElementById("cartItems");
+
+let total = 0;
+
+cart.forEach(item => {
+
+total += parseFloat(item.price);
+
+cartItems.innerHTML += `
+
+<div class="cart-item">
+
+<span>${item.name}</span>
+
+<span>KSh ${item.price}</span>
+
+</div>
+
+`;
+
+});
+
+document.getElementById("cartTotal").innerText = total;
+
+document.getElementById("itemsInput").value = JSON.stringify(cart);
+
+document.getElementById("totalInput").value = total;
+
+</script>
+
+</body>
+
+</html>

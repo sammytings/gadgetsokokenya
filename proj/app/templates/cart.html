@@ -1,0 +1,44 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+<title>Your Cart</title>
+<link rel="stylesheet" href="{% static 'css/cart.css' %}">
+</head>
+<body>
+
+<div class="container">
+<h1>Your Shopping Cart</h1>
+
+{% if cart_items %}
+<table class="cart-table">
+<tr>
+<th>Product</th>
+<th>Quantity</th>
+<th>Price</th>
+<th>Total</th>
+</tr>
+
+{% for item in cart_items %}
+<tr>
+<td>{{ item.product.name }}</td>
+<td>{{ item.quantity }}</td>
+<td>Ksh {{ item.product.price }}</td>
+<td>Ksh {{ item.total_price }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<div class="total">
+Total: Ksh {{ total }}
+</div>
+
+<a href="{% url 'checkout' %}" class="checkout-btn">Proceed to Checkout</a>
+
+{% else %}
+<div class="empty">Your cart is empty</div>
+{% endif %}
+</div>
+
+</body>
+</html>
